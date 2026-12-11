@@ -1,0 +1,15 @@
+# ==============================================================================
+#  TethysHabitat/default_storage.toml -- local habitat repository (user-editable)
+# ==============================================================================
+#
+#  Central repository for habitat characterization products: fitted models,
+#  spatio-temporal suitability fields, and their evaluation records. The path
+#  is resolved relative to the TethysHabitat package directory.
+# ==============================================================================
+
+[storage]
+# Repository root holding the raw / processed / derived tiers.
+store_root = "../lakehouse/TethysHabitat"
+
+# Verify SHA-256 digests recorded in the catalog before products are reused.
+verify_checksum = true

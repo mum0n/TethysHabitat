@@ -1,0 +1,21 @@
+# Generated demonstration figures
+media/figures/
+
+# LaTeX / pandoc intermediates
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.log
+*.out
+*.run.xml
+*.spl
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+
+# Local scratch
+inputs/
+outputs/
