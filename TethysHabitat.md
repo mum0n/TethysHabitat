@@ -25,8 +25,8 @@ abstract: |
   interface. Suitability is predicted over a spatial domain and date range,
   evaluated with AUC, Brier score, log loss, true skill statistic, and
   spatially blocked cross-validation, and stored in a catalogued lakehouse
-  repository with provenance and checksums. Plotting is provided by
-  TethysPlots.jl. This paper documents the architecture, the statistical
+  repository with provenance and checksums. Plotting is provided by the
+  TethysPlots layer of Tethys.jl. This paper documents the architecture, the statistical
   formulations, and the public API.
 keyword: |
   Keywords: Habitat suitability, Species distribution, Bayesian inference,
@@ -55,11 +55,11 @@ consistently across projects is infrastructure.
 TethysHabitat.jl is the habitat layer of the Tethys ecosystem. Tethys.jl
 [@Choi2026Tethys] supplies the geospatial data model, storage backends
 [@ZarrSpec; @ApacheParquet; @ApacheArrow], coordinate reference systems
-[@CoordRefSystems], and spatial partitioning. TethysBathy.jl supplies the sea
-floor and shoreline: a local bathymetry repository with explicit source
-coverage and native-resolution soundings. TethysBayes.jl supplies Bayesian
-inference through Turing.jl [@Turing] and DynamicPPL. TethysPlots.jl
-[@Choi2026TethysPlots] supplies graphics.
+[@CoordRefSystems], spatial partitioning, the sea floor and shoreline
+repository (its TethysBathy layer, with explicit source coverage and
+native-resolution soundings), and graphics (its TethysPlots layer
+[@Choi2026TethysPlots]). TethysBayes.jl supplies Bayesian inference through
+Turing.jl [@Turing] and DynamicPPL.
 
 The package follows the conventions of its siblings: a catalogued lakehouse
 repository, explicit failure instead of silent substitution, declared
@@ -69,40 +69,41 @@ covariates with units, and validation before fitting.
 
 ```
 TethysHabitat/
-├── Project.toml
-├── default_storage.toml          # store_root and checksum policy
-├── src/
-│   ├── TethysHabitat.jl         # module, includes, exports
-│   ├── core/
-│   │   ├── types.jl           # captures, domain, covariates, model spec, config
-│   ├── storage/
-│   │   ├── lakehouse.jl       # habitat store root
-│   │   └── repository.jl      # HabitatRepository alias and helpers
-│   ├── covariates/
-│   │   ├── terrain.jl         # depth, slope, curvature from TethysBathy
-│   │   ├── substrate.jl       # hardness and grain size
-│   │   └── sampling.jl        # point sampling and design matrices
-│   ├── models/
-│   │   ├── base.jl            # AbstractHabitatModel interface
-│   │   ├── glm.jl             # binomial / Poisson / negative binomial
-│   │   ├── ml.jl              # k-NN and regression forest
-│   │   ├── bayes.jl           # Turing models through TethysBayes
-│   │   └── registry.jl        # spec dispatch
-│   ├── prediction/
-│   │   ├── grid.jl            # spatio-temporal prediction products
-│   │   └── evaluate.jl        # metrics, cross-validation, partial dependence
-│   ├── assimilation/pipeline.jl
-│   └── plotting.jl
-├── scripts/
-├── test/runtests.jl
-└── TethysHabitat.md
+|-- Project.toml
+|-- default_storage.toml          # store_root and checksum policy
+|-- src/
+|   |-- TethysHabitat.jl         # module, includes, exports
+|   |-- core/
+|   |   `-- types.jl           # captures, domain, covariates, model spec, config
+|   |-- storage/
+|   |   |-- lakehouse.jl       # habitat store root
+|   |   `-- repository.jl      # HabitatRepository alias and helpers
+|   |-- covariates/
+|   |   |-- terrain.jl         # depth, slope, curvature from TethysBathy
+|   |   |-- substrate.jl       # hardness and grain size
+|   |   `-- sampling.jl        # point sampling and design matrices
+|   |-- models/
+|   |   |-- base.jl            # AbstractHabitatModel interface
+|   |   |-- glm.jl             # binomial / Poisson / negative binomial
+|   |   |-- ml.jl              # k-NN and regression forest
+|   |   |-- bayes.jl           # Turing models through TethysBayes
+|   |   |-- areal_temporal.jl  # aggregated BYM2 + RW1 lattice models
+|   |   `-- registry.jl        # spec dispatch
+|   |-- prediction/
+|   |   |-- grid.jl            # spatio-temporal prediction products
+|   |   `-- evaluate.jl        # metrics, cross-validation, partial dependence
+|   |-- assimilation/pipeline.jl
+|   `-- plotting.jl
+|-- scripts/
+|-- test/runtests.jl
+`-- TethysHabitat.md
 ```
 
 The dependency direction is
-`TethysHabitat -> TethysBayes/TethysBathy/TethysPlots -> Tethys`. Storage,
-regridding, coordinate handling, and spatial blocking are Tethys functions;
-the repository is the catalog-backed store of TethysBathy rooted in the habitat
-lakehouse directory.
+`TethysHabitat -> TethysBayes -> Tethys`, with the TethysBathy and TethysPlots
+layers of Tethys used directly. Storage, regridding, coordinate handling, and
+spatial blocking are Tethys functions; the repository is Tethys's
+catalog-backed store rooted in the habitat lakehouse directory.
 
 # Data model and conventions
 

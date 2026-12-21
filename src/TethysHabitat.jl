@@ -5,10 +5,10 @@ Local truth of habitat characterization for a spatial domain.
 
 TethysHabitat couples animal capture records -- position and date -- to
 environmental predictors sampled from the Tethys ecosystem's data products
-(bathymetry-derived depth, slope, and curvature from TethysBathy, substrate
-hardness and grain size, and time-varying fields such as temperature), fits a
-habitat suitability model, and predicts suitability in space and time into a
-catalogued lakehouse product.
+(bathymetry-derived depth, slope, and curvature from the Tethys bathymetry
+layer, substrate hardness and grain size, and time-varying fields such as
+temperature), fits a habitat suitability model, and predicts suitability in
+space and time into a catalogued lakehouse product.
 
 # Design Principles
 - **One repository**: models and predictions are registered in
@@ -35,10 +35,8 @@ using Statistics
 using TOML
 
 using Tethys
-using TethysBathy
+using Tethys: TethysBathy, TethysClimateData, TethysPlots
 using TethysBayes
-using TethysClimateData
-using TethysPlots
 
 # ==============================================================================
 # Core records

@@ -9,8 +9,7 @@ using Random
 using Statistics
 
 using Tethys
-using TethysBathy
-using TethysPlots
+using Tethys: TethysBathy, TethysPlots
 using Plots
 using TethysHabitat
 

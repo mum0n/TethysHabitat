@@ -6,7 +6,7 @@
 # =============================================================================
 
 using Tethys
-using TethysBathy
+using Tethys: TethysBathy
 using TethysHabitat
 using DataFrames
 using Dates

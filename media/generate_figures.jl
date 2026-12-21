@@ -11,9 +11,8 @@
 ENV["GKSwstype"] = "100"  # headless GR
 
 using Tethys
-using TethysBathy
+using Tethys: TethysBathy, TethysPlots
 using TethysHabitat
-using TethysPlots
 using DataFrames
 using Dates
 using Random

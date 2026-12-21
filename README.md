@@ -8,9 +8,9 @@ suitability model, and predicts suitability in space and time into a
 catalogued lakehouse product.
 
 ```
-Tethys        geospatial model, storage backends, CRS, geometry, sources
-TethysPlots   static and interactive graphics, Makie extension
-TethysBathy   bathymetry and coastline repository  ->  depth, slope, curvature
+Tethys        geospatial model, storage, CRS, geometry, sources,
+              bathy/coastline repository, and graphics
+              (TethysBathy and TethysPlots are layers of it)
 TethysBayes   Bayesian spatio-temporal inference   ->  posterior habitat models
 TethysHabitat habitat characterization repository  <- this package
 TethysBio, TethysPath, TethysDrift, ... consumers
@@ -21,8 +21,8 @@ TethysBio, TethysPath, TethysDrift, ... consumers
 - **Capture ingestion**: CSV capture tables with `lon`, `lat`, `time` (or
   `year`/`month`/`day`), `count`, `effort`, and `species`, validated rather
   than silently cleaned.
-- **Covariate engineering**: depth, slope, and curvature from TethysBathy sea
-  floor products; substrate hardness and grain size from class grids; time
+- **Covariate engineering**: depth, slope, and curvature from the Tethys
+  bathymetry layer; substrate hardness and grain size from class grids; time
   varying fields (temperature, degree days, variance, ...) as dynamic
   covariates; a single sampling path for capture points and prediction grids.
 - **Model families**: binomial, Poisson, and negative-binomial GLMs (GLM.jl,
@@ -36,19 +36,17 @@ TethysBio, TethysPath, TethysDrift, ... consumers
   counts, count-model RMSE/MAE, spatially blocked cross-validation, and
   partial dependence.
 - **Repository**: `lakehouse/TethysHabitat` with a catalog, tiers, SHA-256
-  checksums, and lineage -- the same `BathyRepository` machinery TethysBathy
-  uses, rooted in the habitat store.
-- **Plotting**: TethysPlots gains `plot_habitat_suitability` and
-  `plot_partial_effect`; this package adds product, repository, and model
-  methods to them.
+  checksums, and lineage -- the same `BathyRepository` machinery the
+  bathymetry layer uses, rooted in the habitat store.
+- **Plotting**: the TethysPlots layer of Tethys provides
+  `plot_habitat_suitability` and `plot_partial_effect`; this package adds
+  product, repository, and model methods to them.
 
 ## Installation
 
 ```julia
 using Pkg
 Pkg.develop(path = "Tethys")
-Pkg.develop(path = "TethysPlots")
-Pkg.develop(path = "TethysBathy")
 Pkg.develop(path = "TethysBayes")
 Pkg.develop(path = "TethysHabitat")
 ```
@@ -56,7 +54,7 @@ Pkg.develop(path = "TethysHabitat")
 ## Quick start
 
 ```julia
-using Tethys, TethysBathy, TethysHabitat, DataFrames
+using Tethys, TethysHabitat, DataFrames
 
 # 1. Sea-floor covariates from a bathymetry product.
 bathy = resolve_bathymetry(region = (-64.0, -62.0, 43.0, 45.0))
@@ -92,7 +90,7 @@ plot_partial_effect(result.model, result.design.X, 2,
 ## Data conventions
 
 - Positions are degrees East/North; regions are
-  `(lon_min, lon_max, lat_min, lat_max)`, shared with TethysBathy.
+  `(lon_min, lon_max, lat_min, lat_max)`, shared across the Tethys ecosystem.
 - Elevation is metres positive up; **depth** is `max(0, -elevation)`,
   positive down.
 - Slope is degrees from horizontal, computed with latitude-corrected metric
@@ -107,7 +105,7 @@ plot_partial_effect(result.model, result.design.X, 2,
 
 | Group | Name | Units | Source |
 | :--- | :--- | :--- | :--- |
-| terrain | `:depth` | m | TethysBathy elevation |
+| terrain | `:depth` | m | Tethys bathymetry layer |
 | terrain | `:slope` | degrees | gradient with metric spacing |
 | terrain | `:curvature` | 1/m | Laplacian of elevation |
 | substrate | `:hardness` | relative | `SUBSTRATE_CLASSES` |

@@ -7,7 +7,7 @@ drawing itself is `TethysPlots.plot_habitat_suitability` and
 repositories, and fitted models.
 """
 
-import TethysPlots: plot_habitat_suitability, plot_partial_effect
+import Tethys: plot_habitat_suitability, plot_partial_effect
 
 """
     plot_habitat_suitability(product::BathyProduct; kwargs...) -> Plots.Plot

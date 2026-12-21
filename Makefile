@@ -11,7 +11,7 @@
 #   make clean      remove LaTeX and pandoc intermediates
 #
 # Requirements: Julia (tests and figures), pandoc, and a LaTeX installation
-# providing pdflatex (for the PDF target).
+# providing lualatex (for the PDF target).
 # =============================================================================
 
 PAPER      = TethysHabitat
@@ -23,7 +23,7 @@ BIB        = references.bib
 PROJECT    = .
 
 PANDOC      ?= pandoc
-PDFENGINE   ?= pdflatex
+PDFENGINE   ?= lualatex
 JULIA       ?= julia
 
 PANDOC_COMMON = --from=markdown+tex_math_dollars+tex_math_single_backslash --citeproc --bibliography=$(BIB)
