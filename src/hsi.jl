@@ -263,6 +263,33 @@ Load an HSI series from the habitat repository.
 load_hsi(repo::HabitatRepository; key::Symbol = :hsi_series) =
     hsi_series(load_product(repo, key).data)
 
+# Temporary bridge while `lakehouse/TethysHabitat` is unpopulated: locate an
+# existing Zarr HSI bundle in the sibling workspace so consumers such as
+# TethysPath can proceed until TethysHabitat completes production runs.
+function _bridge_hsi_entry(key::Symbol)
+    key === :hsi_series || return nothing
+    pkg_root = Base.pkgdir(@__MODULE__)
+    candidates = String[
+        joinpath(Tethys.lakehouse_dir("TethysPath"), "hsi.zarr"),
+        joinpath(dirname(pkg_root), "TethysPath", "inputs", "hsi.zarr"),
+    ]
+    for path in candidates
+        if ispath(path)
+            return TethysClimateData.DatasetEntry(
+                key = key,
+                name = "HSI series (bridge)",
+                variables = ["sims", "years", "auids"],
+                source = "bridge",
+                location = abspath(path),
+                format = :zarr,
+                tier = :modelled,
+                producer = "TethysHabitat (bridge)",
+            )
+        end
+    end
+    return nothing
+end
+
 """
     hsi_repository_product(repo = nothing; key = :hsi_series) -> Union{DatasetEntry, Nothing}
 
@@ -270,12 +297,17 @@ The catalog entry for a stored HSI series, or `nothing` when the repository
 does not hold one. Consumers use it to decide between the canonical store and
 a run-local file. When `repo` is omitted the habitat store is opened
 read-only, so a query does not create it.
+
+Until `lakehouse/TethysHabitat` holds a canonical `:hsi_series` product, an
+omitted `repo` falls back to a temporary bridge `DatasetEntry` pointing to an
+existing `hsi.zarr` bundle (`lakehouse/TethysPath/hsi.zarr` or
+`TethysPath/inputs/hsi.zarr`) when present.
 """
 function hsi_repository_product(repo = nothing; key::Symbol = :hsi_series)
     store = repo === nothing ?
         HabitatRepository(root = habitat_store_root(), create = false) : repo
-    has_product(store, key) || return nothing
-    return product_entry(store, key)
+    has_product(store, key) && return product_entry(store, key)
+    return repo === nothing ? _bridge_hsi_entry(key) : nothing
 end
 
 # ==============================================================================
