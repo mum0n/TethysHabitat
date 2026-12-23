@@ -1,46 +1,54 @@
 # =============================================================================
-# TethysHabitat manuscript build
+# TethysHabitat manuscript and package build
 #
-#   make            build TethysHabitat.pdf
-#   make pdf        build the PDF
-#   make html       build a standalone HTML version
-#   make docx       build a Word version
-#   make test       run the Julia test suite
-#   make figures    render the demonstration figures (media/generate_figures.jl)
-#   make view       open the PDF
-#   make clean      remove LaTeX and pandoc intermediates
+#   make              build TethysHabitat.pdf
+#   make figures      render the demonstration figures in media/
+#   make pdf          build TethysHabitat.pdf
+#   make html         build a standalone HTML version
+#   make docx         build a Word version
+#   make epub         build an EPUB version
+#   make test         run the Julia test suite
+#   make instantiate  instantiate the Julia project environment
+#   make view         open the PDF
+#   make clean        remove LaTeX and pandoc intermediates
 #
-# Requirements: Julia (tests and figures), pandoc, and a LaTeX installation
-# providing lualatex (for the PDF target).
+# Requirements: Julia (for figures and tests), pandoc, and a LaTeX
+# installation providing lualatex (for the PDF target).
 # =============================================================================
 
-PAPER      = TethysHabitat
-MD         = $(PAPER).md
-PDF        = $(PAPER).pdf
-HTML       = $(PAPER).html
-DOCX       = $(PAPER).docx
-BIB        = references.bib
-PROJECT    = .
+PAPER       = TethysHabitat
+MD          = $(PAPER).md
+PDF         = $(PAPER).pdf
+HTML        = $(PAPER).html
+DOCX        = $(PAPER).docx
+EPUB        = $(PAPER).epub
+BIB         = references.bib
+FIGDIR      = media
+FIG_SCRIPT  = $(FIGDIR)/generate_figures.jl
+PROJECT    ?= .
+FIG_PROJECT ?= $(PROJECT)
 
-PANDOC      ?= pandoc
-PDFENGINE   ?= lualatex
-JULIA       ?= julia
+PANDOC     ?= pandoc
+PDFENGINE  ?= lualatex
+JULIA      ?= julia
 
 PANDOC_COMMON = --from=markdown+tex_math_dollars+tex_math_single_backslash --citeproc --bibliography=$(BIB)
 PANDOC_PDF    = $(PANDOC_COMMON) --standalone --pdf-engine=$(PDFENGINE)
 PANDOC_HTML   = $(PANDOC_COMMON) --standalone --to=html5 --mathjax --embed-resources
 
-.PHONY: all pdf html docx test figures view clean
+.PHONY: all figures pdf html docx epub test instantiate view clean
 
 all: pdf
 
-test:
-	$(JULIA) --project=$(PROJECT) -e "using Pkg; Pkg.test()"
+# ---- Figures and documents --------------------------------------------------
 
 figures:
-	$(JULIA) --project=$(PROJECT) media/generate_figures.jl
+	$(JULIA) --project=$(FIG_PROJECT) $(FIG_SCRIPT)
 
 pdf: $(PDF)
+html: $(HTML)
+docx: $(DOCX)
+epub: $(EPUB)
 
 $(PDF): $(MD) $(BIB)
 	$(PANDOC) $(MD) $(PANDOC_PDF) --output=$(PDF)
@@ -51,8 +59,18 @@ $(HTML): $(MD) $(BIB)
 $(DOCX): $(MD) $(BIB)
 	$(PANDOC) $(MD) $(PANDOC_COMMON) --to=docx --output=$(DOCX)
 
-html: $(HTML)
-docx: $(DOCX)
+$(EPUB): $(MD) $(BIB)
+	$(PANDOC) $(MD) $(PANDOC_COMMON) --to=epub --toc --output=$(EPUB)
+
+# ---- Environment and tests --------------------------------------------------
+
+instantiate:
+	$(JULIA) --project=$(PROJECT) -e "using Pkg; Pkg.instantiate()"
+
+test:
+	$(JULIA) --project=$(PROJECT) -e "using Pkg; Pkg.test()"
+
+# ---- Utilities --------------------------------------------------------------
 
 ifeq ($(OS),Windows_NT)
 view: $(PDF)
